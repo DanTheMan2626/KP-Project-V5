@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Dialer</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b0d;--s1:#111318;--s2:#181b22;--s3:#1f232d;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --text:#dde1ea;--text2:#7a8194;--text3:#3f4557;
+  --green:#22c55e;--green-bg:rgba(34,197,94,0.08);--green-b:rgba(34,197,94,0.2);
+  --red:#ef4444;--red-bg:rgba(239,68,68,0.08);--red-b:rgba(239,68,68,0.2);
+  --blue:#3b82f6;--blue-bg:rgba(59,130,246,0.08);--blue-b:rgba(59,130,246,0.2);
+  --amber:#f59e0b;--amber-bg:rgba(245,158,11,0.08);--amber-b:rgba(245,158,11,0.2);
+  --accent:#3b82f6;--r:8px;--r2:12px;
+  --font:'Syne',system-ui,sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.5}
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+
+/* ── LEFT ── */
+.left{background:var(--s1);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.left-head{padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:28px;height:28px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:14px;height:14px;fill:white}
+.logo-name{font-size:14px;font-weight:700;letter-spacing:-.3px;color:var(--text)}
+.logo-sub{font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:500}
+.left-body{flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.flabel{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+textarea{width:100%;font-family:var(--mono);font-size:11px;line-height:1.7;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:9px 11px;resize:none;min-height:160px;transition:border-color .15s}
+textarea:focus{outline:none;border-color:var(--border2)}
+textarea::placeholder{color:var(--text3)}
+.sep{height:1px;background:var(--border)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.stat{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:8px 9px;text-align:center}
+.stat-n{font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stat-l{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:2px}
+.stat-n.g{color:var(--green)}.stat-n.r{color:var(--red)}.stat-n.b{color:var(--blue)}
+
+/* agent color picker */
+.color-picker-wrap{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.color-picker-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.color-swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.swatch:hover{transform:scale(1.1)}
+.swatch.active{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,0.3)}
+.swatch.orange{background:#f97316}
+.swatch.yellow{background:#eab308}
+.swatch.pink{background:#ec4899}
+.swatch.lblue{background:#38bdf8}
+.agent-color-name{font-size:10px;color:var(--text2);margin-top:6px}
+
+.wa-import-zone{border:1px dashed var(--border2);border-radius:var(--r);padding:9px 12px;font-size:10px;color:var(--text3);cursor:pointer;transition:all .15s;text-align:center}
+.wa-import-zone:hover{border-color:rgba(37,211,102,.4);color:var(--text2);background:rgba(37,211,102,.04)}
+#waFileInput{display:none}
+.left-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:var(--r);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;border:none;width:100%;letter-spacing:.2px}
+.btn svg{width:12px;height:12px;flex-shrink:0}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#5b9cf9}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#16a34a}
+.btn:disabled{opacity:.3;cursor:not-allowed;transform:none!important}
+
+/* ── RIGHT ── */
+.right{background:var(--bg);display:flex;flex-direction:column}
+
+/* PERSISTENT AUTO-DIAL BAR — always visible */
+.autodial-bar{background:var(--s1);border-bottom:1px solid var(--border);padding:10px 22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px}
+.ad-status{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:7px;flex:1;min-width:100px}
+.ad-status.inactive{color:var(--text3)}
+.ad-status.inactive::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.ad-status.active{color:var(--blue)}
+.ad-status.active::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue);animation:blink 1s infinite;flex-shrink:0}
+.ad-status.paused{color:var(--amber)}
+.ad-status.paused::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.ad-btn{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--r);border:1px solid rgba(255,255,255,0.14);background:#1e222b;color:#9aa0b0;font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;line-height:1}
+.ad-btn svg{width:11px;height:11px;flex-shrink:0}
+.ad-btn:hover:not(:disabled){color:#fff;border-color:rgba(255,255,255,0.28);background:#262b38}
+.ad-btn:disabled{opacity:.35;cursor:not-allowed}
+.ad-btn.danger{color:#f87171;border-color:rgba(239,68,68,0.35);background:rgba(239,68,68,0.07)}
+.ad-btn.danger:hover:not(:disabled){background:rgba(239,68,68,0.16);color:#fca5a5}
+.ad-btn.resume{color:#4ade80;border-color:rgba(34,197,94,0.35);background:rgba(34,197,94,0.07)}
+.ad-btn.resume:hover:not(:disabled){background:rgba(34,197,94,0.16);color:#86efac}
+
+/* WA BAR */
+.wa-bar{background:var(--s1);border-bottom:1px solid var(--border);padding:8px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wa-bar.hidden{display:none}
+.wa-info{font-size:11px;color:var(--text2);flex:1}
+
+/* RESULTS */
+.right-body{flex:1;padding:18px 22px;overflow-y:auto}
+.right-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}
+.prop-block{flex:1}
+.prop-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.prop-addr{font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--text);line-height:1.3}
+.prop-addr.empty{font-size:13px;color:var(--text3);font-weight:400}
+.top-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;align-items:flex-start}
+.icon-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--r);background:var(--s1);border:1px solid var(--border);color:var(--text2);font-family:var(--font);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.icon-btn svg{width:11px;height:11px}
+.icon-btn:hover{border-color:var(--border2);color:var(--text)}
+.icon-btn.success{color:var(--green);border-color:var(--green-b);background:var(--green-bg)}
+
+/* CONTACT CARDS */
+.contacts{display:flex;flex-direction:column;gap:10px}
+.contact-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.contact-head{padding:12px 14px 9px;border-bottom:1px solid var(--border)}
+.contact-name{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text);margin-bottom:3px}
+.contact-emails{display:flex;flex-wrap:wrap;gap:5px}
+.email-pill{font-size:9px;font-family:var(--mono);color:var(--text2);background:var(--s2);border:1px solid var(--border);border-radius:4px;padding:2px 6px}
+.contact-nums{padding:4px 0}
+
+/* NUMBER ROWS */
+.num-wrap{border-bottom:1px solid var(--border)}
+.num-wrap:last-child{border-bottom:none}
+.num-row{display:flex;align-items:center;gap:8px;padding:7px 14px;transition:background .1s}
+.num-row:hover{background:var(--s2)}
+.num-row.active-call{background:rgba(59,130,246,0.06);border-left:2px solid var(--blue)}
+.num-row.is-invalid{opacity:.4}
+.num-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.num-dot.vc{background:var(--text3)} /* valid unchecked */
+.num-dot.vg{background:var(--green);box-shadow:0 0 5px var(--green)}
+.num-dot.vr{background:var(--red);box-shadow:0 0 5px var(--red)}
+.num-dot.inv{background:var(--text3);opacity:.35}
+.num-text{font-family:var(--mono);font-size:13px;font-weight:500;flex:1;letter-spacing:.3px}
+.num-text.vc{color:var(--text)}
+.num-text.vg{color:var(--green)}
+.num-text.vr{color:var(--red)}
+.num-text.inv{color:var(--text3);text-decoration:line-through;font-size:11px}
+.num-badge{font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:2px 6px;border-radius:20px;flex-shrink:0}
+.num-badge.vc{background:var(--s2);color:var(--text3);border:1px solid var(--border)}
+.num-badge.vg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b)}
+.num-badge.vr{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.num-badge.inv{background:var(--s2);color:var(--text3);border:1px solid var(--border)}
+.num-actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.nb{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:var(--r);border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;transition:all .15s}
+.nb svg{width:11px;height:11px}
+.nb:hover{background:var(--s2);color:var(--text2);border-color:var(--border2)}
+.call-nb{display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:var(--r);border:1px solid var(--border2);background:var(--s2);color:var(--text);font-family:var(--font);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s}
+.call-nb svg{width:10px;height:10px}
+.call-nb:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.call-nb.end{background:var(--red-bg);border-color:var(--red-b);color:var(--red)}
+.call-nb.end:hover{background:var(--red);border-color:var(--red);color:#fff}
+
+/* FEEDBACK */
+.num-feedback{padding:8px 14px 10px 29px;background:var(--s2)}
+.fb-outcomes{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;align-items:center}
+.fb-lbl{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-right:2px;flex-shrink:0}
+.fb-opt{padding:3px 8px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:var(--font);font-size:9px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fb-opt:hover{border-color:var(--border2);color:var(--text)}
+/* Selected state uses validation color — set via inline style in JS */
+.fb-opt.sel{font-weight:700}
+.fb-opt.reset-btn{color:var(--text3);margin-left:auto}
+
+/* DUAL NOTES */
+.prev-note{font-size:10px;font-style:italic;padding:4px 0 6px;border-bottom:1px dashed var(--border);margin-bottom:7px;line-height:1.5;color:var(--text2)}
+.prev-note-label{font-size:8px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.notes-row{display:flex;gap:5px;align-items:center}
+.notes-in{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:10px;padding:5px 8px;transition:border-color .15s}
+.notes-in:focus{outline:none;border-color:var(--border2)}
+.notes-in::placeholder{color:var(--text3)}
+.notes-save{padding:5px 10px;border-radius:var(--r);border:1px solid var(--border);background:var(--s1);color:var(--text2);font-family:var(--font);font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.notes-save:hover{border-color:var(--border2);color:var(--text)}
+.notes-save.saved{color:var(--green);border-color:var(--green-b)}
+.outcome-summary{margin-top:6px;font-size:10px;font-style:italic;line-height:1.4}
+
+/* EMPTY */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;gap:10px;color:var(--text3);text-align:center}
+.empty-icon{width:48px;height:48px;border-radius:12px;background:var(--s1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.empty-icon svg{width:22px;height:22px;opacity:.3}
+.empty-t{font-size:14px;font-weight:600;color:var(--text2)}
+.empty-s{font-size:11px;max-width:220px;line-height:1.6}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--s1);border:1px solid var(--border2);border-radius:var(--r2);padding:10px 14px;font-size:11px;color:var(--text);font-weight:500;display:flex;align-items:center;gap:7px;transform:translateY(60px);opacity:0;transition:all .22s cubic-bezier(.4,0,.2,1);pointer-events:none;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}
+.tdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tdot.g{background:var(--green)}.tdot.r{background:var(--red)}.tdot.b{background:var(--blue)}.tdot.a{background:var(--amber)}
+
+@media(max-width:700px){.layout{grid-template-columns:1fr}.left{position:static;height:auto}.right-body{padding:14px}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ═══ LEFT PANEL ═══ -->
+<div class="left">
+  <div class="left-head">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">PropertyDialer</div>
+        <div class="logo-sub">Session workspace</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="left-body">
+    <!-- Address field -->
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div class="flabel">Property Address</div>
+      <input type="text" id="addressInput" placeholder="e.g. 1743 72nd St, Brooklyn, NY 11204"
+        style="width:100%;font-family:var(--font);font-size:11px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:8px 11px;transition:border-color .15s;outline:none"
+        onfocus="this.style.borderColor='var(--border2)'" onblur="this.style.borderColor='var(--border)'">
+    </div>
+
+    <!-- Notes / raw data -->
+    <div style="display:flex;flex-direction:column;flex:1;gap:5px">
+      <div class="flabel">Property Notes / Raw Data</div>
+      <textarea id="noteInput" placeholder="Paste contact data here&#10;Names, emails, phones in any format..."></textarea>
+    </div>
+
+    <!-- Agent color -->
+    <div class="color-picker-wrap">
+      <div class="color-picker-label">Your note color</div>
+      <div class="color-swatches">
+        <div class="swatch orange active" data-color="orange" data-hex="#f97316" onclick="setAgentColor(this)" title="Orange"></div>
+        <div class="swatch yellow" data-color="yellow" data-hex="#eab308" onclick="setAgentColor(this)" title="Yellow"></div>
+        <div class="swatch pink" data-color="pink" data-hex="#ec4899" onclick="setAgentColor(this)" title="Pink"></div>
+        <div class="swatch lblue" data-color="lblue" data-hex="#38bdf8" onclick="setAgentColor(this)" title="Light Blue"></div>
+      </div>
+      <div class="agent-color-name" id="agentColorName">Orange selected</div>
+    </div>
+
+    <!-- Session stats -->
+    <div id="statsWrap" style="display:none">
+      <div class="sep" style="margin-bottom:10px"></div>
+      <div class="flabel" style="margin-bottom:7px">Session</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-n g" id="sValid">0</div><div class="stat-l">Valid</div></div>
+        <div class="stat"><div class="stat-n r" id="sInvalid">0</div><div class="stat-l">Invalid</div></div>
+        <div class="stat"><div class="stat-n b" id="sCalled">0</div><div class="stat-l">Called</div></div>
+      </div>
+    </div>
+
+    <!-- WA section -->
+    <div>
+      <div class="sep" style="margin:2px 0 10px"></div>
+      <div class="flabel" style="margin-bottom:7px">WhatsApp Checker</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="btn btn-ghost" id="copyWaBtn" onclick="copyForWA()" disabled style="font-size:11px;padding:8px 12px">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Copy for WA Checker
+        </button>
+        <div class="wa-import-zone" onclick="document.getElementById('waFileInput').click()">
+          Drop WA Results Excel or click to import
+        </div>
+        <input type="file" id="waFileInput" accept=".xlsx,.xls" onchange="importWAResults(this)">
+      </div>
+    </div>
+  </div>
+
+  <div class="left-foot">
+    <button class="btn btn-primary" onclick="handleExtract()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3L5 6.99h3V14h2V6.99h3L9 3zm7 14.01V10h-2v7.01h-3L15 21l4-3.99h-3z"/></svg>
+      Extract &amp; Parse
+    </button>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-green" id="autoDialBtn" onclick="startAutoDial()" disabled style="flex:1;font-size:11px">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Auto-Dial
+      </button>
+      <button class="btn btn-ghost" id="clearBtn" onclick="handleClear()" disabled style="flex:1;font-size:11px">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RIGHT PANEL ═══ -->
+<div class="right">
+
+  <!-- PERSISTENT AUTO-DIAL BAR — always visible -->
+  <div class="autodial-bar" id="autoDialBar">
+    <div class="ad-status inactive" id="adStatus">Auto-dial inactive</div>
+    <button class="ad-btn" id="adPauseBtn" onclick="togglePause()" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      <span id="adPauseLabel">Pause</span>
+    </button>
+    <button class="ad-btn" id="adSkipNumBtn" onclick="skipNumber()" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      <span>Skip Number</span>
+    </button>
+    <button class="ad-btn" id="adSkipPersonBtn" onclick="skipPerson()" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.59 7.41L10.18 12l-4.59 4.59L7 18l6-6-6-6zM16 6h2v12h-2z"/></svg>
+      <span>Skip Person</span>
+    </button>
+    <button class="ad-btn danger" id="adStopBtn" onclick="stopAutoDial()" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+      <span>Stop</span>
+    </button>
+  </div>
+
+  <!-- WA IMPORT BAR -->
+  <div class="wa-bar hidden" id="waImportBar">
+    <svg viewBox="0 0 24 24" fill="currentColor" style="width:13px;height:13px;color:#25d366;flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+    <div class="wa-info" id="waBarMsg">WA results imported</div>
+    <button class="ad-btn" onclick="document.getElementById('waFileInput').click()">Re-import</button>
+  </div>
+
+  <div class="right-body">
+    <div class="right-top">
+      <div class="prop-block">
+        <div class="prop-label">Property</div>
+        <div class="prop-addr empty" id="propAddr">No property loaded</div>
+      </div>
+      <div class="top-actions" id="topActions" style="display:none">
+        <button class="icon-btn" id="copyEvBtn" onclick="handleCopyAll()">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy to Evernote
+        </button>
+      </div>
+    </div>
+    <div id="resultsArea">
+      <div class="empty-state">
+        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div>
+        <div class="empty-t">No contacts loaded</div>
+        <div class="empty-s">Paste Evernote notes on the left and click Extract &amp; Parse</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"><div class="tdot" id="tdot"></div><span id="tmsg"></span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════
+// AGENT COLOR
+// ═══════════════════════════════════════════════════════════
+const AGENT = { color:'orange', hex:'#f97316' };
+const COLOR_NAMES = { orange:'Orange', yellow:'Yellow', pink:'Pink', lblue:'Light Blue' };
+
+function setAgentColor(el){
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  AGENT.color = el.dataset.color;
+  AGENT.hex   = el.dataset.hex;
+  document.getElementById('agentColorName').textContent = COLOR_NAMES[AGENT.color]+' selected';
+}
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const S = {
+  contacts:[],   // [{name, emails[], numbers[{id,formatted,e164,waFmt,valStatus,displayStatus,prevNote,core}]}]
+  address:null,
+  feedback:{},   // key ci:id -> {outcome, newNote}
+  noteInputs:{}, // key ci:id -> live string
+  calling:null,  // {ci,ni}
+  autoDial:false,
+  autoPaused:false,
+  waImported:false,
+  dialQueue:[],
+  dialPos:0,
+};
+
+// ═══════════════════════════════════════════════════════════
+// PARSING
+// ═══════════════════════════════════════════════════════════
+const PHONE_RX  = /(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{2,4}(?!\d)/g;
+const EMAIL_RX  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const STREET_RX = /\b(St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Pkwy|Terr?|Trl|Cir|Hwy|Street|Avenue|Boulevard|Road|Drive|Lane|Court|Place|Terrace|Trail|Circle|Highway|Parkway)\.?\b/i;
+const ADDR_RX   = /^\d+\s+\S.*?\b(?:St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Pkwy|Street|Avenue|Boulevard|Road|Drive|Lane|Court|Place|Terrace|Trail|Circle|Highway|Parkway)\b/i;
+
+function parsePhoneStr(raw){
+  const digits = raw.replace(/\D/g,'');
+  const core   = digits.length===11 && digits[0]==='1' ? digits.slice(1) : digits;
+  if(core.length < 7) return null;
+  const area=parseInt(core.slice(0,3)), exch=parseInt(core.slice(3,6));
+  const tollFree=[800,888,877,866,855,844,833,822];
+  let valStatus='valid';
+  if(core.length!==10)             valStatus='invalid';
+  else if('01'.includes(core[0])) valStatus='invalid';
+  else if(/^(\d)\1{9}$/.test(core)) valStatus='invalid';
+  else if(core.slice(6)==='0000')  valStatus='invalid';
+  else if(tollFree.includes(area)||exch===555) valStatus='invalid';
+  const formatted = core.length===10 ? '('+core.slice(0,3)+') '+core.slice(3,6)+'-'+core.slice(6) : raw.trim();
+  const e164      = core.length===10 ? '+1'+core : null;
+  const waFmt     = core.length===10 ? '+1 ('+core.slice(0,3)+') '+core.slice(3,6)+'-'+core.slice(6) : null;
+  return {id:core, formatted, e164, waFmt, core, valStatus, displayStatus:valStatus==='valid'?'vc':'inv', prevNote:''};
+}
+
+function isNameLine(line){
+  if(!line||line.length<2||line.length>80) return false;
+  if(EMAIL_RX.test(line)) return false;
+  if([...line.matchAll(PHONE_RX)].length>0) return false;
+  if(/^\d/.test(line)&&STREET_RX.test(line)) return false;
+  if(/^\d{5,}/.test(line)) return false;
+  return /[A-Za-z]{2,}/.test(line);
+}
+
+function parseNotes(text){
+  // Address
+  let address=null;
+  const allLines=text.split('\n').map(l=>l.trim()).filter(Boolean);
+  for(const l of allLines){
+    if(ADDR_RX.test(l)&&STREET_RX.test(l)){address=l.replace(/^[-\u2013\u2014*\u2022:]+\s*/,'').trim();break;}
+  }
+  if(!address){
+    const m=text.match(/\d+\s+\w+(?:\s+\w+){0,3}\s+(?:St|Ave|Blvd|Rd|Dr|Ln|Ct|Pl|Way|Street|Avenue|Road|Drive|Lane|Court)\b[^\n]*/i);
+    if(m) address=m[0].trim();
+  }
+
+  const contacts=[];
+  let current=null;
+  let lastNumIdx=-1; // index into current.numbers for trailing note detection
+
+  const flush=()=>{
+    if(current&&(current.emails.length>0||current.numbers.length>0||current.name!=='Unknown')){
+      const seen=new Set();
+      current.numbers=current.numbers.filter(n=>{if(seen.has(n.id))return false;seen.add(n.id);return true;});
+      current.numbers.sort((a,b)=>{ const o={vc:0,vg:0,vr:0,inv:1}; return (o[a.displayStatus]||0)-(o[b.displayStatus]||0); });
+      contacts.push(current);
+    }
+    lastNumIdx=-1;
+  };
+
+  for(const line of allLines){
+    if(!line) continue;
+    if(address&&line===address) continue;
+
+    // Check for phone(s) in this line
+    const phoneMatches=[...line.matchAll(PHONE_RX)].map(m=>m[0]);
+
+    if(EMAIL_RX.test(line.trim())){
+      if(!current) current={name:'Unknown',emails:[],numbers:[]};
+      current.emails.push(line.trim().toLowerCase());
+      lastNumIdx=-1;
+    } else if(phoneMatches.length>0){
+      if(!current) current={name:'Unknown',emails:[],numbers:[]};
+      // Check if there's trailing text after the phone number — that's a previous note
+      let trailingNote='';
+      const lastPhone=phoneMatches[phoneMatches.length-1];
+      const lastPhoneEnd=line.lastIndexOf(lastPhone)+lastPhone.length;
+      const trailing=line.slice(lastPhoneEnd).replace(/^[\s\-–—:,]+/,'').trim();
+      if(trailing.length>2) trailingNote=trailing;
+
+      phoneMatches.forEach((raw,i)=>{
+        const p=parsePhoneStr(raw);
+        if(p){
+          if(i===phoneMatches.length-1&&trailingNote) p.prevNote=trailingNote;
+          current.numbers.push(p);
+          lastNumIdx=current.numbers.length-1;
+        }
+      });
+    } else if(lastNumIdx>=0 && current && !isNameLine(line) && current.numbers[lastNumIdx]){
+      // Line after a phone that isn't a name/email/phone = trailing note continuation
+      const n=current.numbers[lastNumIdx];
+      if(!n.prevNote) n.prevNote=line;
+      else n.prevNote+=' '+line;
+    } else if(isNameLine(line)){
+      flush();
+      current={name:line.replace(/^[-\u2013\u2014*\u2022:]+\s*/,'').trim(),emails:[],numbers:[]};
+      lastNumIdx=-1;
+    } else {
+      lastNumIdx=-1;
+    }
+  }
+  flush();
+  return {address,contacts};
+}
+
+// ═══════════════════════════════════════════════════════════
+// VALIDATION COLOR KEY
+// ═══════════════════════════════════════════════════════════
+// displayStatus: 'vc' (valid unchecked), 'vg' (valid+WA yes), 'vr' (valid+WA no), 'inv' (invalid)
+const STATUS_COLOR = { vc:'#6b7280', vg:'#22c55e', vr:'#ef4444', inv:'#3f4557' };
+const STATUS_EMOJI = { vc:'\u26AA', vg:'\uD83D\uDFE2', vr:'\uD83D\uDD34', inv:'\u26AB' };
+const STATUS_LABEL = { vc:'Valid', vg:'WA Active', vr:'Not on WA', inv:'Invalid' };
+
+// ═══════════════════════════════════════════════════════════
+// CLIPBOARD
+// ═══════════════════════════════════════════════════════════
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(text).catch(()=>fallbackCopy(text));
+  else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.cssText='position:fixed;top:-9999px;left:-9999px;width:2px;height:2px;opacity:0;';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand('copy');}catch(e){}
+  document.body.removeChild(ta);
+}
+
+// ═══════════════════════════════════════════════════════════
+// WA IMPORT
+// ═══════════════════════════════════════════════════════════
+function importWAResults(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1});
+      let phoneCol=0,existCol=1;
+      if(rows.length>0){
+        const hdr=rows[0].map(h=>String(h||'').toLowerCase());
+        const pi=hdr.findIndex(h=>h.includes('phone'));
+        const ei=hdr.findIndex(h=>h.includes('exist')||h.includes('active')||h.includes('status'));
+        if(pi>=0)phoneCol=pi;if(ei>=0)existCol=ei;
+      }
+      const lookup={};
+      rows.slice(1).forEach(row=>{
+        const raw=String(row[phoneCol]||'').replace(/\D/g,'');
+        const core=raw.length===11&&raw[0]==='1'?raw.slice(1):raw;
+        if(core.length===10) lookup[core]=String(row[existCol]||'').toLowerCase().trim()==='yes';
+      });
+      let matched=0;
+      S.contacts.forEach(c=>{
+        c.numbers.forEach(n=>{
+          if(lookup.hasOwnProperty(n.id)&&n.valStatus==='valid'){
+            n.displayStatus=lookup[n.id]?'vg':'vr';
+            matched++;
+          }
+        });
+      });
+      S.waImported=true;
+      document.getElementById('waImportBar').classList.remove('hidden');
+      document.getElementById('waBarMsg').textContent='WA imported — '+matched+' numbers updated';
+      renderAll();
+      showToast(matched+' numbers updated','g');
+      input.value='';
+    }catch(err){showToast('Could not read Excel file','r');console.error(err);}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function copyForWA(){
+  const nums=[];
+  S.contacts.forEach(c=>c.numbers.forEach(n=>{if(n.valStatus==='valid'&&n.waFmt)nums.push(n.waFmt);}));
+  if(!nums.length){showToast('No valid numbers to export','a');return;}
+  copyText(nums.join('\n'));
+  showToast('Copied '+nums.length+' numbers for WA Checker','g');
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTO-DIAL
+// ═══════════════════════════════════════════════════════════
+const OUTCOMES=['Business','No Response','VM Confirms It\'s Him','VM Confirms It\'s Her','Wrong Number','Not in Service','No Good'];
+
+function buildDialQueue(){
+  const q=[];
+  S.contacts.forEach((c,ci)=>c.numbers.forEach((n,ni)=>{if(n.valStatus!=='invalid')q.push({ci,ni});}));
+  return q;
+}
+
+function startAutoDial(){
+  S.dialQueue=buildDialQueue();S.dialPos=0;
+  S.autoDial=true;S.autoPaused=false;
+  if(!S.dialQueue.length){showToast('No valid numbers to dial','a');return;}
+  setAdBarState('active');
+  dialNext();
+}
+
+function dialNext(){
+  if(!S.autoDial||S.autoPaused)return;
+  while(S.dialPos<S.dialQueue.length){
+    const {ci,ni}=S.dialQueue[S.dialPos];
+    const key=ci+':'+S.contacts[ci].numbers[ni].id;
+    const fb=S.feedback[key];
+    if(fb&&fb.outcome==='Not in Service'){S.dialPos++;continue;}
+    break;
+  }
+  if(S.dialPos>=S.dialQueue.length){
+    stopAutoDial();showToast('All numbers dialed \u2014 session complete','g');return;
+  }
+  const {ci,ni}=S.dialQueue[S.dialPos];
+  const total=S.dialQueue.length,pos=Math.min(S.dialPos+1,total);
+  document.getElementById('adStatus').textContent='Auto-dialing \u2014 '+pos+' of '+total;
+  doCall(ci,ni);
+}
+
+function togglePause(){
+  S.autoPaused=!S.autoPaused;
+  const lbl=document.getElementById('adPauseLabel');
+  const btn=document.getElementById('adPauseBtn');
+  if(S.autoPaused){
+    lbl.textContent='Resume';btn.classList.add('resume');
+    setAdBarState('paused');
+  } else {
+    lbl.textContent='Pause';btn.classList.remove('resume');
+    setAdBarState('active');
+    dialNext();
+  }
+}
+
+function skipNumber(){S.dialPos++;dialNext();}
+
+function skipPerson(){
+  if(S.dialPos>=S.dialQueue.length)return;
+  const{ci}=S.dialQueue[S.dialPos];
+  while(S.dialPos<S.dialQueue.length&&S.dialQueue[S.dialPos].ci===ci)S.dialPos++;
+  dialNext();
+}
+
+function stopAutoDial(){
+  S.autoDial=false;S.autoPaused=false;S.calling=null;
+  setAdBarState('inactive');
+  document.getElementById('autoDialBtn').disabled=false;
+  renderAll();
+}
+
+function setAdBarState(state){
+  const st=document.getElementById('adStatus');
+  const btns=['adPauseBtn','adSkipNumBtn','adSkipPersonBtn','adStopBtn'];
+  if(state==='inactive'){
+    st.className='ad-status inactive';st.textContent='Auto-dial inactive';
+    btns.forEach(id=>document.getElementById(id).disabled=true);
+    document.getElementById('adPauseBtn').classList.remove('resume');
+    document.getElementById('adPauseLabel').textContent='Pause';
+  } else if(state==='active'){
+    st.className='ad-status active';
+    btns.forEach(id=>document.getElementById(id).disabled=false);
+  } else if(state==='paused'){
+    st.className='ad-status paused';st.textContent='Paused';
+    btns.forEach(id=>document.getElementById(id).disabled=false);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CALLING
+// ═══════════════════════════════════════════════════════════
+function doCall(ci,ni){
+  const n=S.contacts[ci].numbers[ni];
+  S.calling={ci,ni};renderAll();
+  if(typeof RCAdapter!=='undefined') RCAdapter.clickToCall(n.e164||n.formatted,true);
+  else{
+    window.postMessage({type:'rc-adapter-new-call',phoneNumber:n.e164||n.formatted,toCall:true},'*');
+    window.location.href='tel:'+(n.e164||n.formatted);
+  }
+  showToast('Dialing '+n.formatted,'b');
+}
+
+function handleCall(ci,ni){S.autoDial=false;setAdBarState('inactive');doCall(ci,ni);}
+
+function endCall(ci,ni){
+  const key=ci+':'+S.contacts[ci].numbers[ni].id;
+  if(!S.feedback[key])S.feedback[key]={outcome:null,newNote:''};
+  S.calling=null;renderAll();
+  showToast('Call ended \u2014 log outcome','b');
+}
+
+// ═══════════════════════════════════════════════════════════
+// FEEDBACK
+// ═══════════════════════════════════════════════════════════
+function fKey(ci,ni){return ci+':'+S.contacts[ci].numbers[ni].id;}
+
+function setOutcome(ci,ni,outcome){
+  const key=fKey(ci,ni);
+  const inp=document.getElementById('ni_'+key);
+  if(inp)S.noteInputs[key]=inp.value;
+  if(!S.feedback[key])S.feedback[key]={outcome:null,newNote:''};
+  S.feedback[key].outcome=S.feedback[key].outcome===outcome?null:outcome;
+  // Auto-advance if auto-dialing
+  if(S.autoDial&&!S.autoPaused&&S.calling&&S.calling.ci===ci&&S.calling.ni===ni){
+    S.calling=null;S.dialPos++;renderAll();setTimeout(()=>dialNext(),350);
+  } else {renderAll();}
+}
+
+function setNoteInput(key,val){S.noteInputs[key]=val;}
+
+function saveNote(ci,ni){
+  const key=fKey(ci,ni);
+  const inp=document.getElementById('ni_'+key);
+  const val=inp?inp.value:(S.noteInputs[key]||'');
+  if(!S.feedback[key])S.feedback[key]={outcome:null,newNote:''};
+  S.feedback[key].newNote=val;
+  S.noteInputs[key]=val;
+  const btn=document.getElementById('sb_'+key);
+  if(btn){btn.classList.add('saved');btn.textContent='Saved \u2713';setTimeout(()=>{if(btn){btn.classList.remove('saved');btn.textContent='Save';}},1400);}
+  // Update summary pill inline
+  updateSummary(ci,ni);
+  renderStats();
+}
+
+function updateSummary(ci,ni){
+  const key=fKey(ci,ni);
+  const pill=document.getElementById('pill_'+key);
+  if(!pill)return;
+  const fb=S.feedback[key];
+  const n=S.contacts[ci].numbers[ni];
+  const vc=STATUS_COLOR[n.displayStatus];
+  if(fb&&(fb.outcome||(fb.newNote&&fb.newNote.trim()))){
+    pill.style.display='';
+    let html='<span style="color:'+vc+';font-weight:600">'+esc(n.formatted)+'</span>';
+    if(fb.outcome) html+=' <span style="color:'+vc+'"> \u2014 '+esc(fb.outcome)+'</span>';
+    if(n.prevNote&&n.prevNote.trim()) html+=' <span style="color:#6b7280;font-style:italic"> '+esc(n.prevNote.trim())+'</span>';
+    if(fb.newNote&&fb.newNote.trim()) html+=' <span style="color:'+AGENT.hex+';font-style:italic"> \u2014 '+esc(fb.newNote.trim())+'</span>';
+    pill.innerHTML=html;
+  } else { pill.style.display='none'; }
+}
+
+function clearFeedback(ci,ni){
+  const key=fKey(ci,ni);
+  delete S.feedback[key];delete S.noteInputs[key];
+  if(S.calling&&S.calling.ci===ci&&S.calling.ni===ni)S.calling=null;
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+// COPY
+// ═══════════════════════════════════════════════════════════
+function copyNum(formatted){copyText(formatted);showToast('Copied '+formatted,'g');}
+
+function handleCopyAll(){
+  const now=new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true});
+  const font='font-family:Arial,sans-serif;font-size:14px;line-height:1.9;';
+  const plainL=[],htmlP=[];
+
+  if(S.address){
+    plainL.push(S.address);plainL.push('');
+    htmlP.push('<p style="'+font+'font-weight:bold;font-size:16px;margin:0 0 14px">'+esc(S.address)+'</p>');
+  }
+
+  S.contacts.forEach((c,ci)=>{
+    const included=c.numbers.filter(n=>{
+      if(n.valStatus==='invalid')return false;
+      const fb=S.feedback[ci+':'+n.id];
+      if(fb&&fb.outcome==='Not in Service')return false;
+      return true;
+    });
+    if(!included.length&&!c.emails.length)return;
+
+    plainL.push(c.name);
+    htmlP.push('<p style="'+font+'font-weight:bold;font-size:13px;letter-spacing:0.5px;text-transform:uppercase;margin:10px 0 1px;color:#111">'+esc(c.name)+'</p>');
+
+    if(c.emails.length){
+      plainL.push(...c.emails);
+      htmlP.push('<p style="'+font+'color:#6b7280;font-size:11px;margin:0 0 2px">'+c.emails.map(e=>esc(e)).join(' &nbsp;&bull;&nbsp; ')+'</p>');
+    }
+
+    included.forEach(n=>{
+      const key=ci+':'+n.id;
+      const fb=S.feedback[key];
+      const vc=STATUS_COLOR[n.displayStatus];
+      const em=STATUS_EMOJI[n.displayStatus];
+
+      // Plain text — no emoji, just number + outcome + notes
+      let plain=n.formatted;
+      if(fb&&fb.outcome) plain+='  \u2014  '+fb.outcome;
+      if(n.prevNote&&n.prevNote.trim()) plain+='  '+n.prevNote.trim();
+      if(fb&&fb.newNote&&fb.newNote.trim()) plain+='  \u2014  '+fb.newNote.trim();
+      plainL.push(plain);
+
+      // HTML — number + outcome in validation color, prevNote in grey, newNote in agent color
+      let html='<span style="color:'+vc+';font-weight:600">'+esc(n.formatted)+'</span>';
+      if(fb&&fb.outcome) html+=' <span style="color:'+vc+';font-weight:500"> \u2014 '+esc(fb.outcome)+'</span>';
+      if(n.prevNote&&n.prevNote.trim()) html+=' <span style="color:#9ca3af;font-style:italic"> '+esc(n.prevNote.trim())+'</span>';
+      if(fb&&fb.newNote&&fb.newNote.trim()) html+=' <span style="color:'+AGENT.hex+';font-style:italic"> \u2014 '+esc(fb.newNote.trim())+'</span>';
+      htmlP.push('<p style="'+font+'margin:0">'+html+'</p>');
+    });
+
+    plainL.push('');htmlP.push('<p style="margin:4px 0 0"></p>');
+  });
+
+  const called=Object.keys(S.feedback).filter(k=>S.feedback[k].outcome||S.feedback[k].newNote).length;
+  const totalV=S.contacts.reduce((a,c)=>a+c.numbers.filter(n=>n.valStatus!=='invalid').length,0);
+  const footer='Dialed '+called+' of '+totalV+' numbers  \u00b7  '+now;
+  plainL.push(footer);
+  htmlP.push('<p style="'+font+'color:#9ca3af;font-size:11px;margin:8px 0 0">'+esc(footer)+'</p>');
+
+  const plainText=plainL.join('\n');
+  const htmlText='<!DOCTYPE html><html><body>'+htmlP.join('')+'</body></html>';
+
+  const write=async()=>{
+    try{
+      await navigator.clipboard.write([new ClipboardItem({
+        'text/html': new Blob([htmlText],{type:'text/html'}),
+        'text/plain':new Blob([plainText],{type:'text/plain'}),
+      })]);
+    } catch(e){ copyText(plainText); }
+  };
+
+  write().then(()=>{
+    const btn=document.getElementById('copyEvBtn');
+    if(!btn)return;
+    btn.classList.add('success');
+    btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> Copied!';
+    showToast('Copied with colors \u2014 paste into Evernote','g');
+    setTimeout(()=>{
+      btn.classList.remove('success');
+      btn.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg> Copy to Evernote';
+    },2500);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN HANDLERS
+// ═══════════════════════════════════════════════════════════
+function handleExtract(){
+  const text=document.getElementById('noteInput').value.trim();
+  const addressField=document.getElementById('addressInput').value.trim();
+  if(!text){showToast('Paste some notes first','a');return;}
+  const{contacts}=parseNotes(text);
+  S.address=addressField||null;S.contacts=contacts;
+  S.feedback={};S.noteInputs={};S.calling=null;
+  S.autoDial=false;S.autoPaused=false;S.dialQueue=[];S.dialPos=0;S.waImported=false;
+  setAdBarState('inactive');
+  document.getElementById('waImportBar').classList.add('hidden');
+  const total=contacts.reduce((a,c)=>a+c.numbers.length,0);
+  renderAll();
+  if(!total)showToast('No numbers found','a');
+  else showToast('Found '+contacts.length+' contact'+(contacts.length>1?'s':'')+', '+total+' number'+(total>1?'s':''),'g');
+}
+
+function handleClear(){
+  document.getElementById('noteInput').value='';
+  document.getElementById('addressInput').value='';
+  S.contacts=[];S.address=null;S.feedback={};S.noteInputs={};
+  S.calling=null;S.autoDial=false;S.autoPaused=false;S.waImported=false;
+  setAdBarState('inactive');
+  document.getElementById('waImportBar').classList.add('hidden');
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════
+function renderAll(){
+  renderAddr();renderStats();renderContacts();
+  const has=S.contacts.length>0;
+  document.getElementById('clearBtn').disabled=!has;
+  document.getElementById('autoDialBtn').disabled=!has||S.autoDial;
+  document.getElementById('copyWaBtn').disabled=!has;
+  document.getElementById('statsWrap').style.display=has?'block':'none';
+  document.getElementById('topActions').style.display=has?'flex':'none';
+}
+
+function renderAddr(){
+  const el=document.getElementById('propAddr');
+  if(S.address){el.textContent=S.address;el.classList.remove('empty');}
+  else{el.textContent='No address entered';el.classList.add('empty');}
+}
+
+function renderStats(){
+  const valid=S.contacts.reduce((a,c)=>a+c.numbers.filter(n=>n.valStatus!=='invalid').length,0);
+  const inv=S.contacts.reduce((a,c)=>a+c.numbers.filter(n=>n.valStatus==='invalid').length,0);
+  const called=Object.keys(S.feedback).filter(k=>S.feedback[k]&&(S.feedback[k].outcome||S.feedback[k].newNote)).length;
+  document.getElementById('sValid').textContent=valid;
+  document.getElementById('sInvalid').textContent=inv;
+  document.getElementById('sCalled').textContent=called;
+}
+
+function renderContacts(){
+  const area=document.getElementById('resultsArea');
+  if(!S.contacts.length){
+    area.innerHTML='<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></div><div class="empty-t">No contacts loaded</div><div class="empty-s">Paste Evernote notes on the left and click Extract &amp; Parse</div></div>';
+    return;
+  }
+
+  const CP_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+  const WA_IC='<svg viewBox="0 0 24 24" fill="currentColor" style="width:10px;height:10px"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+  const PH_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
+  const EN_IC='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.84-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08A.996.996 0 010 12.37c0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.66c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.1-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>';
+
+  area.innerHTML='<div class="contacts">'+S.contacts.map((c,ci)=>{
+    const emails=c.emails.length?'<div class="contact-emails">'+c.emails.map(e=>'<span class="email-pill">'+esc(e)+'</span>').join('')+'</div>':'';
+
+    const nums=c.numbers.map((n,ni)=>{
+      const key=ci+':'+n.id;
+      const fb=S.feedback[key];
+      const isActive=S.calling&&S.calling.ci===ci&&S.calling.ni===ni;
+      const isInv=n.valStatus==='invalid';
+      const ds=n.displayStatus;
+      const vc=STATUS_COLOR[ds];
+      const noteVal=S.noteInputs[key]!==undefined?S.noteInputs[key]:(fb&&fb.newNote?fb.newNote:'');
+
+      const callBtn=isInv?'':isActive
+        ?'<button class="call-nb end" onclick="endCall('+ci+','+ni+')">'+EN_IC+' End Call</button>'
+        :'<button class="call-nb" onclick="handleCall('+ci+','+ni+')">'+PH_IC+' Call</button>';
+
+      // Outcome buttons — selected state uses validation color inline
+      const outBtns=OUTCOMES.map(o=>{
+        const isSel=fb&&fb.outcome===o;
+        const selStyle=isSel?'background:'+vc+'1a;border-color:'+vc+';color:'+vc+';':'' ;
+        return '<button class="fb-opt'+(isSel?' sel':'')+'" style="'+selStyle+'" onclick="setOutcome('+ci+','+ni+',\''+o.replace(/'/g,"\\'")+'\')">'+(o.length>14?o.replace("Confirms It's ","— "):o)+'</button>';
+      }).join('');
+
+      // Summary pill content
+      const hasSummary=fb&&(fb.outcome||(fb.newNote&&fb.newNote.trim()));
+      let pillHtml='';
+      if(hasSummary){
+        pillHtml='<span style="color:'+vc+';font-weight:600">'+esc(n.formatted)+'</span>';
+        if(fb.outcome) pillHtml+=' <span style="color:'+vc+'"> \u2014 '+esc(fb.outcome)+'</span>';
+        if(n.prevNote&&n.prevNote.trim()) pillHtml+=' <span style="color:#6b7280;font-style:italic"> '+esc(n.prevNote.trim())+'</span>';
+        if(fb.newNote&&fb.newNote.trim()) pillHtml+=' <span style="color:'+AGENT.hex+';font-style:italic"> \u2014 '+esc(fb.newNote.trim())+'</span>';
+      }
+
+      const prevNoteHtml=n.prevNote&&n.prevNote.trim()
+        ?'<div class="prev-note"><div class="prev-note-label">Previous note</div>'+esc(n.prevNote.trim())+'</div>'
+        :'';
+
+      return '<div class="num-wrap">'+
+        '<div class="num-row'+(isActive?' active-call':'')+(isInv?' is-invalid':'')+'">'+
+          '<div class="num-dot '+ds+'"></div>'+
+          '<span class="num-text '+ds+'">'+esc(n.formatted)+'</span>'+
+          '<span class="num-badge '+ds+'">'+STATUS_LABEL[ds]+'</span>'+
+          '<div class="num-actions">'+
+            (!isInv?'<button class="nb" onclick="copyNum(\''+esc(n.formatted)+'\')" title="Copy">'+CP_IC+'</button>':'')+
+            (!isInv&&n.waFmt?'<a class="nb" href="https://wa.me/'+n.core+'" target="_blank" title="WhatsApp">'+WA_IC+'</a>':'')+
+            callBtn+
+          '</div>'+
+        '</div>'+
+        (!isInv?
+          '<div class="num-feedback">'+
+            prevNoteHtml+
+            '<div class="fb-outcomes"><span class="fb-lbl">Outcome</span>'+outBtns+
+              '<button class="fb-opt reset-btn" onclick="clearFeedback('+ci+','+ni+')">Reset</button>'+
+            '</div>'+
+            '<div class="notes-row">'+
+              '<input class="notes-in" id="ni_'+key+'" type="text" placeholder="New note\u2026" value="'+esc(noteVal)+'" oninput="setNoteInput(\''+key+'\',this.value)" onkeydown="if(event.key===\'Enter\')saveNote('+ci+','+ni+')">'+
+              '<button class="notes-save" id="sb_'+key+'" onclick="saveNote('+ci+','+ni+')">Save</button>'+
+            '</div>'+
+            '<div class="outcome-summary" id="pill_'+key+'"'+(hasSummary?'':' style="display:none"')+'>'+pillHtml+'</div>'+
+          '</div>'
+        :'')+
+      '</div>';
+    }).join('');
+
+    return '<div class="contact-card">'+
+      '<div class="contact-head"><div class="contact-name">'+esc(c.name)+'</div>'+emails+'</div>'+
+      '<div class="contact-nums">'+nums+'</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+let toastTimer;
+function showToast(msg,color){
+  const t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  document.getElementById('tdot').className='tdot '+(color||'g');
+  clearTimeout(toastTimer);t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+window.addEventListener('message',e=>{
+  if(e.data&&e.data.type==='rc-call-end-ot'&&S.calling) endCall(S.calling.ci,S.calling.ni);
+});
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const zone=document.querySelector('.wa-import-zone');
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.style.borderColor='rgba(37,211,102,.5)';});
+  zone.addEventListener('dragleave',()=>{zone.style.borderColor='';});
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.style.borderColor='';
+    const f=e.dataTransfer.files[0];if(f)importWAResults({files:[f],value:''});
+  });
+  setAdBarState('inactive');
+});
+
+renderAll();
+</script>
+</body>
+</html>
